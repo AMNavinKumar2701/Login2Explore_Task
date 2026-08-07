@@ -109,7 +109,7 @@ Creating a new shipment record in `SHIPMENT-TABLE`:
 *   **v1.0.0 (Initial Release)**:
     *   Cleaned obsolete CRUD code templates.
     *   Implemented full Shipment Management form functionality in a single index page.
-    *   Designed responsive dark theme stylesheet [style.css](file:///c:/Users/Alpha/Downloads/login2Explore_task/JsonPowerDB/style.css).
+    *   Designed responsive dark theme stylesheet [style.css]
     *   Integrated dynamic button triggers with JsonPowerDB `jpdb-commons.js` v0.0.4.
 
 ---
