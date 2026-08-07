@@ -1,37 +1,367 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>L2E Mini Project</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            #container{
-                position: fixed;
-                top: 40%;
-                left: 50%;
-                width:30em;
-                height:18em;
-                margin-top: -9em;
-                margin-left: -15em;
-                border: 1px solid #ccc;
-                background-color: #f3f3f3;
-                border: activecaption;
-            }
-        </style>
-    </head>
-    <body>
-        <center><h1>Welcome to L2E</h1></center>
-        <div id="container">
-            <center>
-                <h2>This is a trial mini project using JsonPowerDB.</h2>
-                <p>All CRUD operations are performed.</p>
-                <a href="register.html">Registration: Insert Data</a> <br><br>
-                <a href="show.html">Show : Read Data</a><br><br>
-                <a href="update.html">Updation : Update Data</a><br><br>
-                <a href="delete.html">Deletion : Delete Data</a>
-            </center>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment Management System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jQuery Library -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <!-- JsonPowerDB Commons Library -->
+    <script src="https://login2explore.com/jpdb/resources/js/0.0.4/jpdb-commons.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Ambient Glow BG -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>Shipment Management Form</h1>
+                <p>Manage and log logistics tracking details seamlessly with JsonPowerDB</p>
+            </div>
+
+            <form id="shipmentForm" onsubmit="return false;">
+                <div class="form-grid">
+                    <!-- Shipment No. Field (Primary Key) -->
+                    <div class="form-group full-width">
+                        <label for="shipmentNo">Shipment No.</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="shipmentNo" name="shipmentNo" class="form-control" placeholder="e.g. SH-78290" required>
+                            <i class="fa-solid fa-hashtag"></i>
+                        </div>
+                    </div>
+
+                    <!-- Description Field -->
+                    <div class="form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" placeholder="Enter shipment descriptions, dimensions or special conditions..." required></textarea>
+                    </div>
+
+                    <!-- Source Field -->
+                    <div class="form-group">
+                        <label for="source">Source</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="source" name="source" class="form-control" placeholder="Origin Location" required>
+                            <i class="fa-solid fa-map-pin"></i>
+                        </div>
+                    </div>
+
+                    <!-- Destination Field -->
+                    <div class="form-group">
+                        <label for="destination">Destination</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="destination" name="destination" class="form-control" placeholder="Destination Location" required>
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Date -->
+                    <div class="form-group">
+                        <label for="shippingDate">Shipping Date</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="shippingDate" name="shippingDate" class="form-control" required>
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                    </div>
+
+                    <!-- Expected Delivery Date -->
+                    <div class="form-group">
+                        <label for="expectedDeliveryDate">Expected Delivery Date</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="expectedDeliveryDate" name="expectedDeliveryDate" class="form-control" required>
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="btn-group">
+                    <button type="button" id="reset" class="btn btn-reset" onclick="resetForm()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                    <button type="button" id="update" class="btn btn-update" onclick="updateData()">
+                        <i class="fa-solid fa-pen-to-square"></i> Update
+                    </button>
+                    <button type="button" id="save" class="btn btn-save" onclick="saveData()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save
+                    </button>
+                </div>
+            </form>
         </div>
-        
-        
-    </body>
+    </div>
+
+    <!-- Container for Custom Premium Toasts -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // JPDB Connection details
+        const CONN_TOKEN = "90933469|-31949245512991952|90904212";
+        const DB_NAME = "DELIVERY-DB";
+        const REL_NAME = "SHIPMENT-TABLE";
+        const BASE_URL = "http://api.login2explore.com:5577";
+
+        let lastCheckedShipmentNo = "";
+
+        // Premium Custom Toast Notifications
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            
+            let icon = "fa-info-circle";
+            if (type === "success") icon = "fa-check-circle";
+            if (type === "error") icon = "fa-circle-xmark";
+            if (type === "warning") icon = "fa-triangle-exclamation";
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${icon}"></i>
+                <div class="toast-message">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Remove toast after duration
+            setTimeout(() => {
+                toast.classList.add("hide");
+                toast.addEventListener("animationend", () => {
+                    toast.remove();
+                });
+            }, 4500);
+        }
+
+        // Helper to enable/disable all other inputs except the primary key
+        function enableOtherInputs(status) {
+            $("#description").prop("disabled", !status);
+            $("#source").prop("disabled", !status);
+            $("#destination").prop("disabled", !status);
+            $("#shippingDate").prop("disabled", !status);
+            $("#expectedDeliveryDate").prop("disabled", !status);
+        }
+
+        // State control: reset form to initial step-2 state
+        function resetForm() {
+            $("#shipmentNo").val("");
+            $("#description").val("");
+            $("#source").val("");
+            $("#destination").val("");
+            $("#shippingDate").val("");
+            $("#expectedDeliveryDate").val("");
+
+            // Clear saved record ID
+            localStorage.removeItem("recno");
+            lastCheckedShipmentNo = "";
+
+            // Set state: Primary key enabled, others disabled
+            $("#shipmentNo").prop("disabled", false);
+            enableOtherInputs(false);
+
+            // Set button states
+            $("#save").prop("disabled", true);
+            $("#update").prop("disabled", true);
+            $("#reset").prop("disabled", true);
+
+            // Focus on Shipment No.
+            $("#shipmentNo").focus();
+        }
+
+        // Check if Shipment-No (Primary Key) exists in DB
+        function checkPrimaryKey() {
+            const shipmentNo = $("#shipmentNo").val().trim();
+            if (shipmentNo === "") {
+                return;
+            }
+
+            // Prevent redundant API queries on same value (e.g. change and blur firing together)
+            if (shipmentNo === lastCheckedShipmentNo) {
+                return;
+            }
+            lastCheckedShipmentNo = shipmentNo;
+
+            // Build GET request
+            const getObj = {
+                "Shipment-No.": shipmentNo
+            };
+            const getReqStr = createGETRequest(CONN_TOKEN, DB_NAME, REL_NAME, JSON.stringify(getObj));
+
+            jQuery.ajaxSetup({async: false});
+            const resultObj = executeCommandAtGivenBaseUrl(getReqStr, BASE_URL, "/api/irl");
+            jQuery.ajaxSetup({async: true});
+
+            if (resultObj.status === 400) {
+                // Record does NOT exist (400 is returned by JPDB when data is not found)
+                // Enable inputs and control buttons for saving
+                enableOtherInputs(true);
+                $("#save").prop("disabled", false);
+                $("#reset").prop("disabled", false);
+                $("#update").prop("disabled", true);
+
+                // Move focus to Description
+                $("#description").focus();
+                showToast("Shipment ID not found. Enter details to create a new shipment record.", "info");
+
+            } else if (resultObj.status === 200) {
+                const data = JSON.parse(resultObj.data);
+                const record = Array.isArray(data) ? data[0].record : data.record;
+                const recNo = Array.isArray(data) ? data[0].rec_no : data.rec_no;
+
+                // Save record number for modification/updation
+                localStorage.setItem("recno", recNo);
+
+                // Populate values
+                $("#description").val(record["Description"]);
+                $("#source").val(record["Source"]);
+                $("#destination").val(record["Destination"]);
+                $("#shippingDate").val(record["Shipping-Date"]);
+                $("#expectedDeliveryDate").val(record["Expected-Delivery-Date"]);
+
+                // Lock primary key
+                $("#shipmentNo").prop("disabled", true);
+
+                // Enable inputs and control buttons for updating
+                enableOtherInputs(true);
+                $("#update").prop("disabled", false);
+                $("#reset").prop("disabled", false);
+                $("#save").prop("disabled", true);
+
+                // Move focus to Description
+                $("#description").focus();
+                showToast("Shipment record retrieved successfully.", "success");
+            } else {
+                showToast("Failed to verify record: " + resultObj.message, "error");
+            }
+        }
+
+        // Validate fields before submitting
+        function validateAndGetFormData() {
+            const shipmentNo = $("#shipmentNo").val().trim();
+            const description = $("#description").val().trim();
+            const source = $("#source").val().trim();
+            const destination = $("#destination").val().trim();
+            const shippingDate = $("#shippingDate").val().trim();
+            const expectedDeliveryDate = $("#expectedDeliveryDate").val().trim();
+
+            if (shipmentNo === "") {
+                showToast("Please enter the Shipment Number.", "warning");
+                $("#shipmentNo").focus();
+                return "";
+            }
+            if (description === "") {
+                showToast("Please enter the Description.", "warning");
+                $("#description").focus();
+                return "";
+            }
+            if (source === "") {
+                showToast("Please enter the Source location.", "warning");
+                $("#source").focus();
+                return "";
+            }
+            if (destination === "") {
+                showToast("Please enter the Destination location.", "warning");
+                $("#destination").focus();
+                return "";
+            }
+            if (shippingDate === "") {
+                showToast("Please pick a Shipping Date.", "warning");
+                $("#shippingDate").focus();
+                return "";
+            }
+            if (expectedDeliveryDate === "") {
+                showToast("Please pick an Expected Delivery Date.", "warning");
+                $("#expectedDeliveryDate").focus();
+                return "";
+            }
+
+            if (new Date(shippingDate) > new Date(expectedDeliveryDate)) {
+                showToast("Expected Delivery Date must be on or after the Shipping Date.", "warning");
+                $("#expectedDeliveryDate").focus();
+                return "";
+            }
+
+            const jsonStrObj = {
+                "Shipment-No.": shipmentNo,
+                "Description": description,
+                "Source": source,
+                "Destination": destination,
+                "Shipping-Date": shippingDate,
+                "Expected-Delivery-Date": expectedDeliveryDate
+            };
+            return JSON.stringify(jsonStrObj);
+        }
+
+        // Save Data to JsonPowerDB
+        function saveData() {
+            const jsonStr = validateAndGetFormData();
+            if (jsonStr === "") {
+                return;
+            }
+
+            const putReqStr = createPUTRequest(CONN_TOKEN, jsonStr, DB_NAME, REL_NAME);
+
+            jQuery.ajaxSetup({async: false});
+            const resultObj = executeCommandAtGivenBaseUrl(putReqStr, BASE_URL, "/api/iml");
+            jQuery.ajaxSetup({async: true});
+
+            if (resultObj.status === 200) {
+                showToast("Shipment record successfully created!", "success");
+                resetForm();
+            } else {
+                showToast("Save operation failed: " + resultObj.message, "error");
+            }
+        }
+
+        // Update existing record in JsonPowerDB
+        function updateData() {
+            const jsonStr = validateAndGetFormData();
+            if (jsonStr === "") {
+                return;
+            }
+
+            const recNo = localStorage.getItem("recno");
+            if (!recNo) {
+                showToast("Reference record number not found.", "error");
+                return;
+            }
+
+            const updateReqStr = createUPDATERecordRequest(CONN_TOKEN, jsonStr, DB_NAME, REL_NAME, recNo);
+
+            jQuery.ajaxSetup({async: false});
+            const resultObj = executeCommandAtGivenBaseUrl(updateReqStr, BASE_URL, "/api/iml");
+            jQuery.ajaxSetup({async: true});
+
+            if (resultObj.status === 200) {
+                showToast("Shipment record successfully updated!", "success");
+                resetForm();
+            } else {
+                showToast("Update operation failed: " + resultObj.message, "error");
+            }
+        }
+
+        // Document Ready Bindings
+        $(document).ready(function() {
+            // Setup base configuration of JPDB commons if needed
+            setBaseUrl(BASE_URL);
+            
+            // Initial form reset and state setup
+            resetForm();
+
+            // Bind check events to primary key field
+            $("#shipmentNo").on("change blur keypress", function(e) {
+                // Trigger check on Enter key, tab focus out, or input change
+                if (e.type === "keypress" && e.which === 13) {
+                    e.preventDefault();
+                    checkPrimaryKey();
+                } else if (e.type === "change" || e.type === "blur") {
+                    checkPrimaryKey();
+                }
+            });
+        });
+    </script>
+</body>
 </html>
