@@ -76,7 +76,7 @@ A preview of the stored JSON record metadata retrieved from the database manager
 Retrieving a shipment record by primary key `Shipment-No.`:
 ```json
 {
-    "token": "90933469|-31949245512991952|90904212",
+    "token": "YOUR_CONNECTION_TOKEN",
     "cmd": "GET",
     "dbName": "DELIVERY-DB",
     "rel": "SHIPMENT-TABLE",
@@ -88,7 +88,7 @@ Retrieving a shipment record by primary key `Shipment-No.`:
 Creating a new shipment record in `SHIPMENT-TABLE`:
 ```json
 {
-    "token": "90933469|-31949245512991952|90904212",
+    "token": "YOUR_CONNECTION_TOKEN",
     "cmd": "PUT",
     "dbName": "DELIVERY-DB",
     "rel": "SHIPMENT-TABLE",
