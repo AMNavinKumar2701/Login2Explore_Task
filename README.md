@@ -56,7 +56,7 @@ The UI features a dynamic state machine that guides user workflow:
 
 ## Screenshots & Illustrations
 
-### 1. Shipment Entry Dashboard
+### 1. Database Explorer Visualizer
 The default entry interface showing a clean glassmorphism layout, modern indicators, and neon styling details.
 ![Dashboard](Assets/Screenshots/Index.PNG)
 
@@ -64,7 +64,7 @@ The default entry interface showing a clean glassmorphism layout, modern indicat
 Verification in action when a unique, non-existent `Shipment No.` is typed. Fields and buttons unlock for editing.
 ![Form State](Assets/Screenshots/Dashboard.PNG)
 
-### 3. Database Explorer Visualizer
+### 3.Shipment Entry Dashboard 
 A preview of the stored JSON record metadata retrieved from the database manager.
 ![Stored Data](Assets/Screenshots/Data.png)
 
